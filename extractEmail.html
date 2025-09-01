@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email Extractor</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.5/dist/tesseract.min.js"></script>
+</head>
+<body style="background:#1f222a; color:white; font-family:sans-serif; text-align:center; padding:40px;">
+  <h2>Email Extractor from Image 📧</h2>
+  
+  <input type="file" id="imageInput" accept="image/*" />
+  <p id="loading" style="display:none;">Processing... ⏳</p>
+  <p id="output" style="margin-top:20px;"></p>
+
+  <script>
+    document.getElementById('imageInput').addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('output').innerText = '';
+
+      const reader = new FileReader();
+      reader.onload = async function () {
+        const result = await Tesseract.recognize(reader.result, 'eng', {
+          logger: m => console.log(m)
+        });
+
+        const text = result.data.text;
+        console.log("Extracted Text:", text);
+
+        // Regex to find email addresses
+        const emails = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g);
+        
+        document.getElementById('loading').style.display = 'none';
+        if (emails && emails.length > 0) {
+          document.getElementById('output').innerText = "Found Email(s): " + emails.join(', ');
+        } else {
+          document.getElementById('output').innerText = "No email found.";
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
